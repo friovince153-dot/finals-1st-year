@@ -21,14 +21,32 @@ void addBook()
     string title, author;
 
     cout << "Enter Book ID: ";
-    cin >> id;
+    while (!(cin >> id))
+    {
+        cout << "Invalid input. Enter a valid numeric Book ID: ";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
     cout << "Enter Book Title: ";
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
     getline(cin, title);
     cout << "Enter Book Author: ";
     getline(cin, author);
+    if (title.empty() || author.empty())
+    {
+        cout << "Error: Title and Author cannot be empty.\n";
+        return;
+    }
 
-    library.push_back(Book(id, title, author));
+    for (size_t i = 0; i < library.size(); i++)
+    {
+        if (library[i].id == id)
+        {
+            cout << "Book with ID " << id << " already exists.\n";
+            return;
+        }
+    }
+
     saveToFile(); // Save to file after adding a book
 }
 // display books
@@ -47,7 +65,12 @@ void borrowBook()
 {
     int id;
     cout << "Enter ID of Book: ";
-    cin >> id;
+    while (!(cin >> id))
+    {
+        cout << "Invalid input. Enter a valid numeric Book ID: ";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
 
     for (int i = 0; i < library.size(); i++)
     { // checks if the book is in the library and if it is available, then marks it as borrowed
@@ -67,7 +90,12 @@ void returnBook()
 {
     int id;
     cout << "Enter Book ID: ";
-    cin >> id;
+    while (!(cin >> id))
+    {
+        cout << "Invalid input. Enter a valid numeric Book ID: ";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
 
     for (int i = 0; i < library.size(); i++)
     { // checks if the book is in the library and if it is currently borrowed, then marks it as available again
@@ -87,7 +115,7 @@ void returnBook()
 void searchBook()
 {
     string title;
-    cin.ignore();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
     cout << "Enter title to search: ";
     getline(cin, title);
 
@@ -116,8 +144,17 @@ time the user adds, borrows, returns, or searches for a book, allowing the libra
 void saveToFile()
 {
     ofstream outFile("library.txt");
+    if (!outFile)
+    {
+        cout << "Error saving file!\n";
+        return;
+    }
     ofstream backupFile("library_backup.txt"); // Create a backup file
-
+    if (!backupFile)
+    {
+        cout << "Error saving file!\n";
+        return;
+    }
     for (int i = 0; i < library.size(); i++)
     {
         string line = to_string(library[i].id) + "," + library[i].title + "," + library[i].author + "," + to_string(library[i].isAvailable) + "\n";
@@ -135,7 +172,11 @@ losing previously entered data. It reads each line of the file, extracts the boo
 void loadFromFile()
 {
     ifstream inFile("library.txt");
-
+    if (!inFile)
+    {
+        cout << "No existing library file found. Starting fresh.\n";
+        return;
+    }
     library.clear();
 
     int id;
